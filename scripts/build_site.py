@@ -1,4 +1,10 @@
-"""Copy pipeline results into site/data so the static page can load them."""
+"""Copy pipeline results into site/data and write site/index.html.
+
+index.html is generated from index.template.html with a content hash in
+every asset URL (style.css?v=<hash>, data/x.json?v=<hash>), so browsers
+never mix a cached old script with a new page after a redeploy.
+"""
+import hashlib
 import json
 import shutil
 import sys
@@ -31,4 +37,14 @@ for src, dst in COPY.items():
     shutil.copy(R / src, DATA / dst)
 (DATA / "meta.json").write_text(json.dumps({
     "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}))
-print(f"site/data: {len(COPY) + 1} files")
+
+SITE = ROOT / "site"
+h = hashlib.sha256()
+for f in sorted([SITE / "app.js", SITE / "viewer.js", SITE / "style.css",
+                 SITE / "index.template.html", *DATA.glob("*")]):
+    if f.name != "meta.json":
+        h.update(f.read_bytes())
+build = h.hexdigest()[:10]
+html = (SITE / "index.template.html").read_text().replace("__BUILD__", build)
+(SITE / "index.html").write_text(html)
+print(f"site/data: {len(COPY) + 1} files, build {build}")

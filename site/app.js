@@ -20,7 +20,8 @@ const layoutBase = (x, y, extra = {}) => ({
 });
 const cfg = { displayModeBar: false, responsive: true };
 const plot = (id, data, layout) => Plotly.newPlot(id, data, layout, cfg);
-const get = (p) => fetch(`data/${p}`).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
+const BUILD = document.querySelector('meta[name="build"]')?.content ?? "";
+const get = (p) => fetch(`data/${p}?v=${BUILD}`).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
 const row = (val, label, cls = "") => `<tr class="${cls}"><th scope="row">${label}</th><td>${val}</td></tr>`;
 const fmt = (x, d = 1) => Number(x).toFixed(d);
 const setRows = (id, html) => { document.getElementById(id).innerHTML = `<tbody>${html}</tbody>`; };

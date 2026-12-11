@@ -4,6 +4,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 
 const el = document.getElementById("viewer");
+const BUILD = document.querySelector('meta[name="build"]')?.content ?? "";
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(window.devicePixelRatio);
 const scene = new THREE.Scene();
@@ -28,7 +29,7 @@ const parts = [
 ];
 const loader = new STLLoader();
 Promise.all(parts.map(([name, color, opt]) => new Promise((res, rej) =>
-  loader.load(`data/${name}.stl`, (geo) => {
+  loader.load(`data/${name}.stl?v=${BUILD}`, (geo) => {
     geo.computeVertexNormals();
     scene.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, ...opt })));
     res();
