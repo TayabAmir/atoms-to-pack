@@ -5,10 +5,8 @@ every asset URL (style.css?v=<hash>, data/x.json?v=<hash>), so browsers
 never mix a cached old script with a new page after a redeploy.
 """
 import hashlib
-import json
 import shutil
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,16 +33,14 @@ if missing:
     sys.exit(f"missing results: {missing} - run `make all` first")
 for src, dst in COPY.items():
     shutil.copy(R / src, DATA / dst)
-(DATA / "meta.json").write_text(json.dumps({
-    "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}))
+(DATA / "meta.json").unlink(missing_ok=True)  # older builds wrote a timestamp here
 
 SITE = ROOT / "site"
 h = hashlib.sha256()
 for f in sorted([SITE / "app.js", SITE / "viewer.js", SITE / "style.css",
                  SITE / "index.template.html", *DATA.glob("*")]):
-    if f.name != "meta.json":
-        h.update(f.read_bytes())
+    h.update(f.read_bytes())
 build = h.hexdigest()[:10]
 html = (SITE / "index.template.html").read_text().replace("__BUILD__", build)
 (SITE / "index.html").write_text(html)
-print(f"site/data: {len(COPY) + 1} files, build {build}")
+print(f"site/data: {len(COPY)} files, build {build}")

@@ -139,7 +139,6 @@
   <h2>Method and limits</h2>
   <p>Each stage is a Python script that writes a <code>summary.json</code>; the next stage reads it. The whole chain runs in about a minute with <code>make all</code>, with FEniCSx and the hardware tools running in Docker. Every push reruns it in CI and republishes this page.</p>
   <p>Main simplifications: the EMT potential gives rough elastic constants; the cell parameters describe one commercial cell, with missing thermal data taken from a second published set; the thermal model is 2D with perfect contact between cells and block; ageing is represented only as extra heat; the ADC is noise-free.</p>
-  <p class="meta" id="buildmeta"></p>
 </section>
 </main>
 

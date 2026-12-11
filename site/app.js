@@ -219,8 +219,8 @@ function stage7(bms) {
 // ---------------------------------------------------------------- start
 (async () => {
   await new Promise((r) => (window.Plotly ? r() : window.addEventListener("load", r)));
-  const [m, c, cad, mesh, th, ci, bms, meta] = await Promise.all(
-    ["materials.json", "cell.json", "cad.json", "mesh.json", "thermal.json", "circuit.json", "bms.json", "meta.json"].map(get));
+  const [m, c, cad, mesh, th, ci, bms] = await Promise.all(
+    ["materials.json", "cell.json", "cad.json", "mesh.json", "thermal.json", "circuit.json", "bms.json"].map(get));
   const fields = Object.fromEntries(await Promise.all(
     ["liquid", "air", "hot_cell"].map(async (k) => [k, await get(`field_${k}.json`)])));
   const liq = th.scenarios.liquid, air = th.scenarios.air;
@@ -234,7 +234,6 @@ function stage7(bms) {
   setRows("facts3",
     row(`${cad.block_mm.join(" × ")} mm`, "Block envelope") + row(`${cad.block_mass_g} g`, "Block mass (Al 6061)") +
     row(`${cad.pitch_mm} mm`, "Cell pitch") + row(`6 × Ø${cad.channel_d_mm} mm`, "Coolant channels"));
-  document.getElementById("buildmeta").textContent = `Results generated ${meta.generated}.`;
 })().catch((e) => {
   console.error(e);
   document.body.insertAdjacentHTML("afterbegin",
