@@ -1,10 +1,6 @@
 # Atoms to Pack
 
-[![pipeline](https://github.com/TayabAmir/atoms-to-pack/actions/workflows/pipeline.yml/badge.svg)](https://github.com/TayabAmir/atoms-to-pack/actions/workflows/pipeline.yml) [![site](https://img.shields.io/badge/results-live%20site-0f766e)](https://tayabamir.github.io/atoms-to-pack/)
-
-**A battery module designed end to end with nine open-source simulation tools, each stage feeding the next.**
-
-Live results page: **https://tayabamir.github.io/atoms-to-pack/** (rebuilt by CI on every push)
+Design study of a 12-cell LiFePO₄ battery module (4S3P), carried from crystal structure to BMS logic. Each of the seven stages uses a different open-source tool and reads the previous stage's output.
 
 ```
  pymatgen + ASE      PyBaMM          CadQuery        Gmsh           FEniCSx         ngspice          Verilator + Yosys

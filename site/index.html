@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atoms to Pack: a battery module, simulated end to end</title>
-<meta name="description" content="Seven open-source simulation tools chained into one battery-module design pipeline: pymatgen, ASE, PyBaMM, CadQuery, Gmsh, FEniCSx, ngspice, Verilator, Yosys.">
+<title>Atoms to Pack: design of a 4S3P LiFePO₄ battery module</title>
+<meta name="description" content="Design study of a 12-cell LiFePO₄ battery module, carried from crystal structure to BMS logic with pymatgen, ASE, PyBaMM, CadQuery, Gmsh, FEniCSx, ngspice, Verilator and Yosys.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8" defer></script>
 <script type="importmap">
@@ -15,131 +18,129 @@
 </script>
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <p class="eyebrow">Computational engineering portfolio</p>
-    <h1>Atoms to Pack</h1>
-    <p class="lede">I designed a 4S3P lithium-iron-phosphate battery module one stage at a time, from crystal structure to BMS logic. Each stage is a different open-source simulation tool, and <strong>each stage feeds numbers into the next one</strong>. GitHub Actions reruns the whole chain on every commit and rebuilds this page from its output.</p>
-    <p><a class="repo" href="https://github.com/TayabAmir/atoms-to-pack">View the source on GitHub →</a></p>
-    <div class="kpis" id="kpis"></div>
-    <nav class="thread" aria-label="Pipeline stages">
-      <a href="#s1"><b>1</b> Materials<span>pymatgen · ASE</span></a>
-      <a href="#s2"><b>2</b> Cell<span>PyBaMM</span></a>
-      <a href="#s3"><b>3</b> CAD<span>CadQuery</span></a>
-      <a href="#s4"><b>4</b> Mesh<span>Gmsh</span></a>
-      <a href="#s5"><b>5</b> Thermal<span>FEniCSx</span></a>
-      <a href="#s6"><b>6</b> Circuit<span>ngspice</span></a>
-      <a href="#s7"><b>7</b> BMS logic<span>Verilator · Yosys</span></a>
+<a class="skip" href="#s1">Skip to section 1</a>
+
+<header class="page">
+  <h1>Atoms to Pack</h1>
+  <p class="subtitle">Design of a 4S3P LiFePO₄ battery module, from crystal structure to battery-management logic</p>
+
+  <p class="abstract">A twelve-cell lithium-iron-phosphate module (four groups in series, three cells per group) was designed in seven stages, each with a different open-source tool. The stages are linked: heat computed by the cell model drives the thermal finite-element model, the circuit fitted to the cell model drives the SPICE simulations, and the outputs of both make up the test stimulus for the Verilog controller. All figures and numbers on this page are read from the pipeline's output files.</p>
+
+  <div class="front">
+    <section aria-labelledby="summary-h">
+      <h2 id="summary-h" class="label">Key results</h2>
+      <table class="kv" id="summary"></table>
+    </section>
+    <nav aria-labelledby="contents-h">
+      <h2 id="contents-h" class="label">Contents</h2>
+      <ol class="toc">
+        <li><a href="#s1">Materials</a> <span>pymatgen, ASE</span></li>
+        <li><a href="#s2">Cell</a> <span>PyBaMM</span></li>
+        <li><a href="#s3">Module geometry</a> <span>CadQuery</span></li>
+        <li><a href="#s4">Mesh</a> <span>Gmsh</span></li>
+        <li><a href="#s5">Thermal</a> <span>FEniCSx</span></li>
+        <li><a href="#s6">Circuit</a> <span>ngspice</span></li>
+        <li><a href="#s7">BMS logic</a> <span>Verilator, Yosys</span></li>
+      </ol>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main>
 
 <section id="s1" class="stage">
-  <div class="stage-head"><span class="num">1</span><div>
-    <h2>Materials: the LiFePO₄ cathode crystal and the foil current collectors</h2>
-    <p class="tools"><span>pymatgen</span><span>ASE</span></p></div></div>
-  <p>I build the olivine LiFePO₄ unit cell (space group Pnma) from published Wyckoff positions in <b>pymatgen</b>, then derive its theoretical capacity and density and simulate a Cu-Kα X-ray diffraction pattern that could be checked against a lab diffractogram. Using <b>ASE</b>, I fit a Birch–Murnaghan equation of state for the aluminium and copper foils that carry current out of the electrodes. The ASE workflow is the same one you would use with Quantum ESPRESSO, with a cheaper EMT potential in place of DFT.</p>
-  <div class="grid2">
-    <div class="card"><div id="xrd" class="plot"></div></div>
-    <div class="card"><div id="eos" class="plot"></div></div>
+  <h2><span class="n">1</span> Materials</h2>
+  <p class="tools">pymatgen · ASE</p>
+  <p>The olivine LiFePO₄ unit cell (space group Pnma) is built in pymatgen from published Wyckoff positions. From it come the theoretical capacity, the crystal density and a simulated Cu-Kα diffraction pattern, which could be compared with a measured one to check phase purity. For the aluminium and copper current-collector foils, ASE fits a Birch–Murnaghan equation of state using the EMT potential. EMT is cheap and only approximate; the same ASE code runs with Quantum ESPRESSO for DFT-quality numbers.</p>
+  <div class="figs">
+    <figure><div id="xrd" class="plot"></div><figcaption><b>Figure 1a.</b> Simulated X-ray diffraction pattern of LiFePO₄ (Cu-Kα), strongest reflections labelled.</figcaption></figure>
+    <figure><div id="eos" class="plot"></div><figcaption><b>Figure 1b.</b> Energy against volume for the Al and Cu foils, with fitted lattice constant and bulk modulus.</figcaption></figure>
   </div>
-  <div class="facts" id="facts1"></div>
-  <p class="handoff">→ Passed on: the theoretical capacity (mAh/g) is a sanity check on the cell capacity in stage 2.</p>
+  <table class="kv" id="facts1"></table>
+  <p class="feeds"><span>Used in</span> stage 2, as a check on the cell's capacity.</p>
 </section>
 
 <section id="s2" class="stage">
-  <div class="stage-head"><span class="num">2</span><div>
-    <h2>Cell: an electrochemical model of an LFP 26650 cell</h2>
-    <p class="tools"><span>PyBaMM</span></p></div></div>
-  <p>A <b>Doyle–Fuller–Newman</b> model with a lumped thermal model, using the Prada 2013 parameters for an A123 26650 LFP/graphite cell rated at 2.3 Ah. It solves lithium transport in the electrolyte and in the particles of both electrodes. I discharge the cell at 0.5C, 1C and 2C, then run a 2C pulse at 50% state of charge and fit an equivalent circuit (R0 + R1‖C1) to the response.</p>
-  <div class="grid2">
-    <div class="card"><div id="vcurve" class="plot"></div></div>
-    <div class="card"><div id="heat" class="plot"></div></div>
+  <h2><span class="n">2</span> Cell</h2>
+  <p class="tools">PyBaMM</p>
+  <p>A Doyle–Fuller–Newman model with a lumped thermal model, using the Prada 2013 parameters for an A123 26650 LFP/graphite cell rated at 2.3 Ah. The model resolves lithium transport in the electrolyte and inside the particles of both electrodes. The cell is discharged at 0.5C, 1C and 2C. A 2C pulse at 50 % state of charge is then used to fit an equivalent circuit (R0 in series with R1‖C1) over both the pulse and the relaxation that follows it.</p>
+  <div class="figs">
+    <figure><div id="vcurve" class="plot"></div><figcaption><b>Figure 2a.</b> Terminal voltage against discharged capacity at three discharge rates.</figcaption></figure>
+    <figure><div id="heat" class="plot"></div><figcaption><b>Figure 2b.</b> Heat generated in one cell during each discharge.</figcaption></figure>
   </div>
-  <div class="facts" id="facts2"></div>
-  <p class="handoff">→ Passed on: heat generated at 2C (W, over time) → stage 5. Equivalent-circuit parameters and the open-circuit-voltage curve → stage 6. Voltage trace → stage 7.</p>
+  <table class="kv" id="facts2"></table>
+  <p class="feeds"><span>Used in</span> stage 5 (heat at 2C over time), stage 6 (circuit parameters and open-circuit-voltage curve) and stage 7 (voltage trace).</p>
 </section>
 
 <section id="s3" class="stage">
-  <div class="stage-head"><span class="num">3</span><div>
-    <h2>CAD: a parametric 4S3P module</h2>
-    <p class="tools"><span>CadQuery</span></p></div></div>
-  <p>The module is an aluminium 6061 heat-spreader block with bored pockets for twelve 26650 cells and six coolant channels drilled between them, plus nickel bus bars that make three parallel cells into a group and chain four groups in series. Every dimension comes from one <code>design.py</code> file, so changing the cell pitch changes the CAD, the mesh and the thermal model together. Outputs: a STEP assembly and STL files. <em>Drag to rotate.</em></p>
-  <div class="card viewer-card">
-    <div id="viewer" class="viewer"><p class="loading">loading 3D model…</p></div>
-    <div class="legend3d"><span class="sw al"></span>Al block <span class="sw cell"></span>cells <span class="sw bus"></span>bus bars (drawn thicker than real)</div>
-  </div>
-  <div class="facts" id="facts3"></div>
-  <p class="handoff">→ Passed on: the geometry of the mid-height cross-section → stage 4.</p>
+  <h2><span class="n">3</span> Module geometry</h2>
+  <p class="tools">CadQuery</p>
+  <p>An aluminium 6061 block holds the twelve cells in bored pockets, with six coolant channels drilled at the points between groups of four cells. Nickel strips join three cells into a parallel group and chain the four groups in series. Every dimension is read from a single parameter file, so a change to the cell pitch updates the CAD, the mesh and the thermal model together. The model is exported as a STEP assembly and as STL files for the viewer below.</p>
+  <figure class="wide">
+    <div id="viewer" class="viewer" role="img" aria-label="3D model of the battery module. Drag to rotate."><p class="loading">Loading 3D model…</p></div>
+    <figcaption><b>Figure 3.</b> Module assembly: <span class="key k-block"></span>aluminium block, <span class="key k-cell"></span>cells, <span class="key k-bus"></span>nickel strips (drawn three times their real thickness). Drag to rotate, scroll to zoom.</figcaption>
+  </figure>
+  <table class="kv" id="facts3"></table>
+  <p class="feeds"><span>Used in</span> stage 4, as the cross-section at mid-height.</p>
 </section>
 
 <section id="s4" class="stage">
-  <div class="stage-head"><span class="num">4</span><div>
-    <h2>Mesh: a conforming triangle mesh with tagged regions</h2>
-    <p class="tools"><span>Gmsh</span></p></div></div>
-  <p>The section is built with Gmsh's OpenCASCADE kernel and <i>fragmented</i>, so cells and holder share nodes along their interfaces. Each cell, the holder, the channel walls and the outer walls get their own physical group. A distance-threshold size field refines the mesh near the thin metal walls beside the coolant channels, and Netgen optimisation cleans up poorly shaped elements.</p>
-  <div class="grid2">
-    <div class="card"><canvas id="meshcanvas" class="fieldcanvas"></canvas></div>
-    <div class="card facts-card" id="facts4"></div>
+  <h2><span class="n">4</span> Mesh</h2>
+  <p class="tools">Gmsh</p>
+  <p>The cross-section is built with Gmsh's OpenCASCADE kernel and fragmented, so that cells and block share nodes along every interface. Each cell, the block, the channel walls and the outer walls are tagged as separate physical groups. A distance-based size field refines the mesh in the thin metal walls next to the channels, where temperature gradients are steepest.</p>
+  <div class="figs">
+    <figure><canvas id="meshcanvas" class="fieldcanvas" aria-label="Triangle mesh of the module cross-section"></canvas><figcaption><b>Figure 4.</b> Triangle mesh of the module cross-section; cells shaded.</figcaption></figure>
+    <div><table class="kv" id="facts4"></table></div>
   </div>
-  <p class="handoff">→ Passed on: <code>section.msh</code> (MSH 4.1) with physical groups → stage 5.</p>
+  <p class="feeds"><span>Used in</span> stage 5, as <code>section.msh</code> with its physical groups.</p>
 </section>
 
 <section id="s5" class="stage">
-  <div class="stage-head"><span class="num">5</span><div>
-    <h2>Thermal: a transient finite-element model of the module</h2>
-    <p class="tools"><span>FEniCSx</span></p></div></div>
-  <p>I solve ρc<sub>p</sub>∂T/∂t − ∇·(k∇T) = q with P1 finite elements in <b>dolfinx</b>, using backward Euler in time. Conductivity (anisotropic jelly-roll radial value in the cells versus aluminium) and heat capacity are piecewise-constant on the Gmsh tags. The heat source q(t) is the PyBaMM 2C heat. Coolant channels and outer walls have Robin (convective) boundary conditions.</p>
-  <p>Two load cases. In a <b>single 2C discharge</b> (right) the 1 kg aluminium block absorbs most of the heat, so even without coolant the module only warms by about 9 °C. <b>Continuous 2C cycling</b> (the field on the left, a steady state at the cycle-averaged heat) is where the design is decided: without coolant flow the module settles near 57 °C, past the usual 45–55 °C limit for LFP. Click the buttons to compare.</p>
-  <div class="tabs" id="scen-tabs">
-    <button data-s="liquid" class="on">Liquid cooled</button>
-    <button data-s="air">No coolant flow</button>
-    <button data-s="hot_cell">Aged cell (1.6× heat)</button>
+  <h2><span class="n">5</span> Thermal</h2>
+  <p class="tools">FEniCSx (dolfinx)</p>
+  <p>The heat equation ρc<sub>p</sub>∂T/∂t − ∇·(k∇T) = q is solved with linear finite elements and backward Euler time steps. Conductivity and heat capacity are set per region from the mesh tags; the cells conduct poorly across their layers (0.6 W/m·K) compared with the aluminium (167 W/m·K). The heat source is the PyBaMM 2C heat, and the channel and outer walls lose heat by convection.</p>
+  <p>Two load cases are compared. In a single 2C discharge the one-kilogram block absorbs most of the heat, so even with no coolant flow the module only warms by about 9 °C. Continuous 2C cycling, solved as a steady state at the cycle-averaged heat, is the case that decides the design: with no coolant flow the module settles near 57 °C, above the 45–55 °C range usually allowed for LFP cells.</p>
+  <div class="seg" role="group" aria-label="Cooling scenario" id="scen-tabs">
+    <button type="button" data-s="liquid" aria-pressed="true">Liquid cooled</button>
+    <button type="button" data-s="air" aria-pressed="false">No coolant flow</button>
+    <button type="button" data-s="hot_cell" aria-pressed="false">One aged cell (1.6× heat)</button>
   </div>
-  <div class="grid2">
-    <div class="card"><canvas id="fieldcanvas" class="fieldcanvas"></canvas><div class="cbar" id="cbar"></div><p class="cap">Temperature field, continuous 2C cycling (steady state)</p></div>
-    <div class="card"><div id="thist" class="plot"></div></div>
+  <div class="figs">
+    <figure><canvas id="fieldcanvas" class="fieldcanvas" aria-label="Temperature field of the module cross-section"></canvas><div class="cbar" id="cbar"></div><figcaption><b>Figure 5a.</b> Temperature under continuous 2C cycling (steady state) for the selected scenario. Colour scale set per scenario.</figcaption></figure>
+    <figure><div id="thist" class="plot"></div><figcaption><b>Figure 5b.</b> Highest temperature in the module during a single 2C discharge, all three scenarios.</figcaption></figure>
   </div>
-  <div class="facts" id="facts5"></div>
-  <p class="note">The model is 2D with no heat loss through the top and bottom faces, so these temperatures are an upper bound.</p>
-  <p class="handoff">→ Passed on: the module temperature over time → the temperature sensor input in stage 7.</p>
+  <table class="kv" id="facts5"></table>
+  <p class="note">The model is two-dimensional and lets no heat out through the top and bottom faces, so these temperatures are upper bounds.</p>
+  <p class="feeds"><span>Used in</span> stage 7, as the temperature-sensor input.</p>
 </section>
 
 <section id="s6" class="stage">
-  <div class="stage-head"><span class="num">6</span><div>
-    <h2>Circuit: checking the equivalent circuit and simulating cell balancing</h2>
-    <p class="tools"><span>ngspice</span></p></div></div>
-  <p><b>Left:</b> the equivalent circuit fitted in stage 2 is written as a SPICE netlist and driven with the same 2C pulse. Its voltage closely tracks the much heavier DFN model. <b>Right:</b> passive balancing of the 4S string. Each parallel group is an OCV(SOC) behavioural source with a series resistance and a coulomb-counting capacitor fed by a current-controlled current source. A 10 Ω bleed resistor sits behind a hysteretic switch across each group.</p>
-  <div class="grid2">
-    <div class="card"><div id="ecm" class="plot"></div></div>
-    <div class="card"><div id="bal" class="plot"></div></div>
+  <h2><span class="n">6</span> Circuit</h2>
+  <p class="tools">ngspice</p>
+  <p>The equivalent circuit from stage 2 is written as a SPICE netlist and driven with the same 2C pulse; its response is compared with the full electrochemical model. The second simulation is passive balancing of the four series groups. Each group is a voltage source that follows the open-circuit-voltage curve, a series resistance, and a capacitor that integrates the current to track state of charge. A 10 Ω bleed resistor and a switch with hysteresis sit across each group.</p>
+  <div class="figs">
+    <figure><div id="ecm" class="plot"></div><figcaption><b>Figure 6a.</b> Response to a 2C pulse: electrochemical model against the ngspice circuit.</figcaption></figure>
+    <figure><div id="bal" class="plot"></div><figcaption><b>Figure 6b.</b> State of charge of the four series groups during two hours of passive balancing.</figcaption></figure>
   </div>
-  <div class="facts" id="facts6"></div>
-  <p class="handoff">→ Passed on: cell voltages during balancing → the stimulus in stage 7.</p>
+  <table class="kv" id="facts6"></table>
+  <p class="feeds"><span>Used in</span> stage 7, as the cell voltages during balancing.</p>
 </section>
 
 <section id="s7" class="stage">
-  <div class="stage-head"><span class="num">7</span><div>
-    <h2>BMS logic: a Verilog controller, verified and synthesised</h2>
-    <p class="tools"><span>Verilator</span><span>Yosys</span></div></div>
-  <p>A battery-management controller in synthesisable Verilog: debounced over-voltage, under-voltage and over-temperature protection, a contactor state machine (IDLE → PRECHARGE → RUN → FAULT), and passive-balancing enables. <b>Verilator</b> compiles it with a C++ testbench that replays a stimulus built from the earlier stages: balancing voltages from ngspice, the 2C discharge from PyBaMM and temperature from FEniCSx, followed by an injected over-temperature ramp. A cycle-accurate Python reference model checks every output, and <b>Yosys</b> synthesises the design to generic gates and to a Lattice iCE40 FPGA.</p>
-  <div class="card"><div id="wave" class="plot tall"></div></div>
-  <div class="facts" id="facts7"></div>
+  <h2><span class="n">7</span> BMS logic</h2>
+  <p class="tools">Verilog · Verilator · Yosys</p>
+  <p>The battery-management controller is written in synthesisable Verilog. It trips on over-voltage, under-voltage and over-temperature after four consecutive samples, runs the contactor sequence IDLE → PRECHARGE → RUN → FAULT, and enables balancing on cells that sit above the lowest one. Verilator compiles it with a C++ testbench that replays 175 ADC samples assembled from the earlier stages, followed by an injected over-temperature ramp. A Python model of the same logic checks every output, and Yosys synthesises the design to generic gates and to a Lattice iCE40 FPGA.</p>
+  <figure class="wide"><div id="wave" class="plot tall"></div><figcaption><b>Figure 7.</b> Testbench replay. Top: cell voltages and temperature fed to the controller. Bottom: controller state and outputs. Test phases: A rest with balancing, B start and precharge, C 2C discharge ending in an under-voltage trip, D fault cleared, E injected over-temperature.</figcaption></figure>
+  <table class="kv" id="facts7"></table>
 </section>
 
-<section class="stage about">
-  <h2>Reproduce it</h2>
-<pre><code>git clone https://github.com/TayabAmir/atoms-to-pack.git &amp;&amp; cd atoms-to-pack
-make all        # runs stages 1–7 (FEniCSx and the EDA tools run in Docker)
-make site       # copies results into site/ and serves it</code></pre>
-  <p>Every number on this page is read from <code>results/*/summary.json</code>, which the stage scripts write. See <code>.github/workflows/pipeline.yml</code> for the CI that rebuilds it.</p>
+<section class="stage end">
+  <h2>Method and limits</h2>
+  <p>Each stage is a Python script that writes a <code>summary.json</code>; the next stage reads it. The whole chain runs in about a minute with <code>make all</code>, with FEniCSx and the hardware tools running in Docker. Every push reruns it in CI and republishes this page.</p>
+  <p>Main simplifications: the EMT potential gives rough elastic constants; the cell parameters describe one commercial cell, with missing thermal data taken from a second published set; the thermal model is 2D with perfect contact between cells and block; ageing is represented only as extra heat; the ADC is noise-free.</p>
   <p class="meta" id="buildmeta"></p>
 </section>
 </main>
-
-<footer class="wrap"><p><a href="https://github.com/TayabAmir/atoms-to-pack">Source code on GitHub</a> · Built with pymatgen, ASE, PyBaMM, CadQuery, Gmsh, FEniCSx (dolfinx), ngspice, Verilator and Yosys.</p></footer>
 
 <script src="app.js" defer></script>
 <script type="module" src="viewer.js"></script>

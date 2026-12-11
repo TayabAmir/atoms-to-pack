@@ -16,14 +16,15 @@ sun.position.set(150, -100, 300);
 scene.add(sun);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.autoRotate = true;
+// Respect the OS "reduce motion" setting: no auto-rotation.
+controls.autoRotate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 controls.autoRotateSpeed = 0.8;
 controls.addEventListener("start", () => (controls.autoRotate = false));
 
 const parts = [
-  ["block", 0x9aa3ab, { metalness: 0.65, roughness: 0.38, transparent: true, opacity: 0.92 }],
-  ["cells", 0x2e8b57, { metalness: 0.2, roughness: 0.45 }],
-  ["busbars", 0xd4a017, { metalness: 0.8, roughness: 0.3 }],
+  ["block", 0xc4c4cc, { metalness: 0.55, roughness: 0.45 }],
+  ["cells", 0x3f3f46, { metalness: 0.2, roughness: 0.5 }],
+  ["busbars", 0x2563eb, { metalness: 0.3, roughness: 0.4 }],
 ];
 const loader = new STLLoader();
 Promise.all(parts.map(([name, color, opt]) => new Promise((res, rej) =>
@@ -35,7 +36,7 @@ Promise.all(parts.map(([name, color, opt]) => new Promise((res, rej) =>
   el.innerHTML = "";
   el.appendChild(renderer.domElement);
   resize();
-}).catch(() => { el.querySelector(".loading").textContent = "3D model unavailable"; });
+}).catch(() => { el.querySelector(".loading").textContent = "3D model could not be loaded"; });
 
 function resize() {
   const w = el.clientWidth, h = el.clientHeight;

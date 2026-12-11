@@ -1,7 +1,6 @@
 """Copy pipeline results into site/data so the static page can load them."""
 import json
 import shutil
-import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,11 +29,6 @@ if missing:
     sys.exit(f"missing results: {missing} - run `make all` first")
 for src, dst in COPY.items():
     shutil.copy(R / src, DATA / dst)
-try:
-    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
-                            capture_output=True, text=True, check=True).stdout.strip()
-except Exception:
-    commit = "local"
 (DATA / "meta.json").write_text(json.dumps({
-    "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "commit": commit}))
+    "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}))
 print(f"site/data: {len(COPY) + 1} files")
