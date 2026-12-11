@@ -1,0 +1,25 @@
+
+3. Printing statistics.
+
+=== bms_ctrl ===
+
+   Number of wires:               1049
+   Number of wire bits:           1167
+   Number of public wires:          20
+   Number of public wire bits:     137
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1058
+     $_ANDNOT_                     412
+     $_AND_                         32
+     $_DFFE_PN0P_                   26
+     $_MUX_                         95
+     $_NAND_                        53
+     $_NOR_                         22
+     $_NOT_                         68
+     $_ORNOT_                       40
+     $_OR_                         166
+     $_XNOR_                         8
+     $_XOR_                        136
+

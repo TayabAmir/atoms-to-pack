@@ -1,0 +1,13 @@
+* Thevenin ECM fitted to PyBaMM DFN (stage 2)
+Vocv p0 0 DC 3.26606
+R0 p0 p1 0.023022
+R1 p1 p2 0.004927
+C1 p1 p2 4742.85
+Iload p2 0 PWL(0 4.6 30.000 4.6 30.001 0 330.0 0)
+.tran 0.1 330.0 0 0.1 uic
+.control
+run
+wrdata ecm.dat v(p2)
+quit
+.endc
+.end

@@ -1,0 +1,8 @@
+{
+ "nodes": 5959,
+ "triangles": 11472,
+ "gamma_min": 0.608,
+ "gamma_mean": 0.97,
+ "h_min_mm": 0.6,
+ "h_max_mm": 2.0
+}

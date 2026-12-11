@@ -1,0 +1,6 @@
+.venv/
+results/07_bms_logic/obj_dir/
+__pycache__/
+*.pyc
+.DS_Store
+site/data/

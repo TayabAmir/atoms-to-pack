@@ -1,0 +1,17 @@
+
+6. Printing statistics.
+
+=== bms_ctrl ===
+
+   Number of wires:                160
+   Number of wire bits:            952
+   Number of public wires:         160
+   Number of public wire bits:     952
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                544
+     SB_CARRY                      202
+     SB_DFFER                       26
+     SB_LUT4                       316
+
