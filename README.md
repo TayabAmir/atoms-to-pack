@@ -1,5 +1,7 @@
 # Atoms to Pack
 
+[![pipeline](https://github.com/TayabAmir/atoms-to-pack/actions/workflows/pipeline.yml/badge.svg)](https://github.com/TayabAmir/atoms-to-pack/actions/workflows/pipeline.yml) [![site](https://img.shields.io/badge/results-live%20site-0f766e)](https://tayabamir.github.io/atoms-to-pack/)
+
 **A battery module designed end to end with nine open-source simulation tools, each stage feeding the next.**
 
 Live results page: **https://tayabamir.github.io/atoms-to-pack/** (rebuilt by CI on every push)
